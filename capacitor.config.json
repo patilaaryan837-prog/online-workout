@@ -1,0 +1,14 @@
+{
+  "appId": "com.onlineworkout.app",
+  "appName": "Online Workout",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "AdMob": {
+      "appIdAndroid": "ca-app-pub-1286605104338705~3371340071",
+      "appIdIos": "ca-app-pub-1286605104338705~3371340071"
+    }
+  }
+}
