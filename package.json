@@ -1,0 +1,15 @@
+{
+  "name": "online-workout",
+  "version": "1.0.0",
+  "description": "Online Workout - Running, Gym & Exercise Tracker with Nova AI Trainer",
+  "scripts": {
+    "sync": "npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^6.0.0",
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/ios": "^6.0.0"
+  }
+}
