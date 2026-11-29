@@ -1,0 +1,46 @@
+name: Build Signed Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Install dependencies & add Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync
+      - name: Add AdMob App ID to AndroidManifest
+        run: |
+          python3 -c '
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r") as f: xml = f.read()
+          tag = "        <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"ca-app-pub-1286605104338705~3371340071\"/>\n"
+          if "APPLICATION_ID" not in xml:
+              xml = xml.replace("</application>", tag + "    </application>", 1)
+          with open(path, "w") as f: f.write(xml)
+          '
+      - name: Generate Keystore & Build Release APK
+        run: |
+          keytool -genkey -v -keystore release.keystore -alias onlineworkout -keyalg RSA -keysize 2048 -validity 10000 -storepass workout123 -keypass workout123 -dname "CN=Online Workout, OU=App, O=OnlineWorkout, L=India, S=MH, C=IN"
+          cd android
+          ./gradlew assembleRelease
+          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore ../release.keystore -storepass workout123 app/build/outputs/apk/release/app-release-unsigned.apk onlineworkout
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -n 1)/zipalign -v 4 app/build/outputs/apk/release/app-release-unsigned.apk ../Online-Workout-Signed.apk
+      - name: Upload Signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Online-Workout-Signed-APK
+          path: Online-Workout-Signed.apk
+          
